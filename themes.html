@@ -1,875 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#05070a">
-    <meta name="color-scheme" content="dark">
-    <meta name="description" content="Browse and import custom Aulosyne music player themes.">
-    <title>Aulosyne Themes · Aretivo</title>
-
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2305070a'/%3E%3Cpath d='M50 13 80 25v22c0 20-12 34-30 40C32 81 20 67 20 47V25z' fill='%232dd4bf'/%3E%3Cpath d='M42 35v30l25-15z' fill='%2305070a'/%3E%3C/svg%3E">
-
-    <style>
-        :root {
-            --bg: #05070a;
-            --bg-soft: #090d12;
-            --panel: rgba(15, 21, 29, 0.82);
-            --panel-strong: #0e141c;
-            --panel-hover: #131c26;
-            --line: rgba(255, 255, 255, 0.085);
-            --line-strong: rgba(45, 212, 191, 0.35);
-            --text: #f7fbff;
-            --muted: #99a8b8;
-            --muted-2: #748394;
-            --accent: #2dd4bf;
-            --accent-2: #67e8f9;
-            --success: #86efac;
-            --danger: #fb7185;
-            --shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
-            --shadow-small: 0 12px 35px rgba(0, 0, 0, 0.28);
-            --radius-sm: 14px;
-            --radius-md: 20px;
-            --radius-lg: 28px;
-            --radius-xl: 38px;
-            --max: 1220px;
-            --header: 72px;
-        }
-
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            min-width: 280px;
-            min-height: 100vh;
-            background:
-                radial-gradient(circle at 10% 2%, rgba(45, 212, 191, 0.10), transparent 28rem),
-                radial-gradient(circle at 95% 10%, rgba(103, 232, 249, 0.07), transparent 32rem),
-                var(--bg);
-            color: var(--text);
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.55;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
-        }
-
-        body.menu-open,
-        body.modal-open { overflow: hidden; }
-
-        a, button { -webkit-tap-highlight-color: transparent; }
-        a { color: inherit; }
-        button, textarea { font: inherit; }
-        img { max-width: 100%; display: block; }
-        ::selection { background: rgba(45, 212, 191, .28); color: #fff; }
-
-        :focus-visible {
-            outline: 3px solid rgba(103, 232, 249, .7);
-            outline-offset: 3px;
-        }
-
-        .skip-link {
-            position: fixed;
-            left: 16px;
-            top: -80px;
-            z-index: 9999;
-            background: #fff;
-            color: #000;
-            padding: 10px 14px;
-            border-radius: 10px;
-            text-decoration: none;
-        }
-        .skip-link:focus { top: 12px; }
-
-        .page-glow {
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background-image:
-                linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
-            background-size: 52px 52px;
-            mask-image: linear-gradient(to bottom, rgba(0,0,0,.55), transparent 80%);
-        }
-
-        .shell {
-            width: min(var(--max), calc(100% - 48px));
-            margin: 0 auto;
-        }
-
-        .site-header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            height: var(--header);
-            background: rgba(5, 7, 10, .78);
-            border-bottom: 1px solid var(--line);
-            backdrop-filter: blur(18px) saturate(1.25);
-            -webkit-backdrop-filter: blur(18px) saturate(1.25);
-        }
-
-        .nav {
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 24px;
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 11px;
-            color: #fff;
-            font-weight: 800;
-            letter-spacing: -.04em;
-            font-size: 1.25rem;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .brand-mark {
-            width: 34px;
-            height: 34px;
-            display: grid;
-            place-items: center;
-            border-radius: 11px;
-            background: linear-gradient(145deg, var(--accent), #0f9f94);
-            box-shadow: 0 10px 30px rgba(45, 212, 191, .22);
-        }
-        .brand-mark svg { width: 20px; height: 20px; fill: #04110f; }
-
-        .nav-menu {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .nav-link {
-            min-height: 44px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 14px;
-            border-radius: 12px;
-            border: 0;
-            background: transparent;
-            color: var(--muted);
-            font-size: .93rem;
-            font-weight: 650;
-            text-decoration: none;
-            cursor: pointer;
-            transition: color .2s ease, background .2s ease;
-        }
-        .nav-link:hover,
-        .nav-link.active { color: #fff; background: rgba(255,255,255,.055); }
-        .nav-link.active { color: var(--accent); }
-
-        .nav-actions { display: flex; align-items: center; gap: 10px; }
-
-        .support-mini {
-            display: inline-flex;
-            align-items: center;
-            min-height: 42px;
-            padding: 0 15px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            color: #fff;
-            background: rgba(255,255,255,.035);
-            text-decoration: none;
-            font-size: .88rem;
-            font-weight: 700;
-            transition: .2s ease;
-        }
-        .support-mini:hover { border-color: var(--line-strong); background: rgba(45,212,191,.08); }
-
-        .menu-toggle {
-            display: none;
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            border: 1px solid var(--line);
-            background: rgba(255,255,255,.035);
-            color: #fff;
-            cursor: pointer;
-            align-items: center;
-            justify-content: center;
-        }
-        .menu-toggle svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
-
-        main { display: block; }
-
-        .themes-hero {
-            padding: clamp(70px, 9vw, 112px) 0 42px;
-            text-align: center;
-        }
-
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            width: fit-content;
-            color: #bffbf3;
-            background: rgba(45,212,191,.09);
-            border: 1px solid rgba(45,212,191,.18);
-            border-radius: 999px;
-            padding: 7px 12px;
-            font-size: .77rem;
-            font-weight: 800;
-            letter-spacing: .06em;
-            text-transform: uppercase;
-        }
-        .eyebrow-dot {
-            width: 7px;
-            height: 7px;
-            background: var(--accent);
-            border-radius: 50%;
-            box-shadow: 0 0 18px var(--accent);
-        }
-
-        .themes-hero h1 {
-            margin: 20px auto 16px;
-            max-width: 900px;
-            font-size: clamp(3rem, 7vw, 6rem);
-            line-height: .96;
-            letter-spacing: -.06em;
-        }
-
-        .themes-hero h1 .gradient {
-            background: linear-gradient(120deg, #fff 6%, #d7fffa 40%, #78efe0 80%, #9dd9ff 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-
-        .themes-hero > p {
-            width: min(720px, 100%);
-            margin: 0 auto;
-            color: var(--muted);
-            font-size: clamp(1rem, 1.6vw, 1.18rem);
-        }
-
-        .how-to {
-            margin-top: 40px;
-            padding: clamp(22px, 4vw, 32px);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
-            background: linear-gradient(145deg, rgba(17,25,34,.88), rgba(7,10,14,.92));
-            box-shadow: var(--shadow-small);
-            text-align: left;
-        }
-
-        .how-to-head {
-            display: flex;
-            align-items: end;
-            justify-content: space-between;
-            gap: 24px;
-            margin-bottom: 20px;
-        }
-
-        .how-to h2 {
-            margin: 0;
-            font-size: clamp(1.6rem, 3vw, 2.4rem);
-            letter-spacing: -.04em;
-        }
-
-        .how-to-head p {
-            margin: 0;
-            color: var(--muted);
-            font-size: .9rem;
-        }
-
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .step {
-            position: relative;
-            min-height: 150px;
-            padding: 18px;
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            background: rgba(255,255,255,.025);
-        }
-
-        .step-number {
-            width: 34px;
-            height: 34px;
-            display: grid;
-            place-items: center;
-            margin-bottom: 16px;
-            border-radius: 10px;
-            background: rgba(45,212,191,.09);
-            color: var(--accent);
-            font-size: .82rem;
-            font-weight: 900;
-        }
-
-        .step h3 { margin: 0 0 6px; font-size: .95rem; }
-        .step p { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.48; }
-        .step strong { color: #e8f3fb; }
-
-        .themes-section { padding: 42px 0 100px; }
-
-        .section-head {
-            display: flex;
-            align-items: end;
-            justify-content: space-between;
-            gap: 28px;
-            margin-bottom: 28px;
-        }
-
-        .section-head h2 {
-            margin: 0 0 7px;
-            font-size: clamp(2rem, 4.2vw, 3.7rem);
-            line-height: 1;
-            letter-spacing: -.05em;
-        }
-
-        .section-head p { margin: 0; color: var(--muted); max-width: 520px; }
-
-        .theme-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 20px;
-        }
-
-        .theme-card {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            overflow: hidden;
-            border: 1px solid var(--line);
-            border-radius: var(--radius-lg);
-            background: rgba(12,17,23,.82);
-            box-shadow: var(--shadow-small);
-            transition: transform .18s ease, border-color .18s ease, background .18s ease;
-        }
-        .theme-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(45,212,191,.22);
-            background: rgba(13,20,27,.94);
-        }
-
-        .theme-preview {
-            position: relative;
-            aspect-ratio: 9 / 19.6;
-            margin: 18px 18px 0;
-            overflow: hidden;
-            border-radius: 24px;
-            border: 1px solid rgba(255,255,255,.07);
-            background:
-                radial-gradient(circle at 55% 22%, rgba(45,212,191,.18), transparent 35%),
-                linear-gradient(145deg, #151c25, #05070a 70%);
-        }
-
-        .theme-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .theme-carousel {
-            position: absolute;
-            inset: 0;
-            overflow: hidden;
-            touch-action: pan-y;
-        }
-
-        .theme-carousel-track {
-            display: flex;
-            height: 100%;
-            transition: transform .32s cubic-bezier(.22, .61, .36, 1);
-        }
-        .theme-carousel-track.dragging { transition: none; }
-
-        .theme-carousel-slide {
-            flex: 0 0 100%;
-            width: 100%;
-            height: 100%;
-        }
-        .theme-carousel-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            pointer-events: none;
-        }
-
-        .theme-carousel-arrow {
-            position: absolute;
-            top: 50%;
-            z-index: 3;
-            width: 30px;
-            height: 30px;
-            display: grid;
-            place-items: center;
-            transform: translateY(-50%);
-            border-radius: 50%;
-            border: 1px solid rgba(255,255,255,.16);
-            background: rgba(5,7,10,.55);
-            color: #fff;
-            cursor: pointer;
-            opacity: .85;
-            transition: opacity .18s ease, background .18s ease;
-        }
-        .theme-carousel-arrow:hover { background: rgba(45,212,191,.35); opacity: 1; }
-        .theme-carousel-arrow:disabled { opacity: .22; cursor: default; }
-        .theme-carousel-arrow.prev { left: 8px; }
-        .theme-carousel-arrow.next { right: 8px; }
-        .theme-carousel-arrow svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
-
-        .theme-carousel-dots {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 10px;
-            z-index: 3;
-            display: flex;
-            justify-content: center;
-            gap: 6px;
-        }
-        .theme-carousel-dot {
-            width: 6px;
-            height: 6px;
-            padding: 0;
-            border: 0;
-            border-radius: 50%;
-            background: rgba(255,255,255,.38);
-            cursor: pointer;
-            transition: background .2s ease, transform .2s ease;
-        }
-        .theme-carousel-dot.active { background: var(--accent); transform: scale(1.4); }
-
-        .theme-preview-fallback {
-            position: absolute;
-            inset: 0;
-            display: none;
-            place-items: center;
-            padding: 28px;
-            text-align: center;
-            color: var(--muted);
-        }
-        .theme-preview-fallback strong {
-            display: block;
-            color: #fff;
-            margin-bottom: 5px;
-        }
-        .theme-preview-fallback code {
-            color: var(--accent);
-            font-size: .86rem;
-        }
-
-        .theme-info {
-            display: flex;
-            flex: 1;
-            flex-direction: column;
-            padding: 20px;
-        }
-
-        .theme-title-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 8px;
-        }
-
-        .theme-title-row h3 { margin: 0; font-size: 1.2rem; letter-spacing: -.025em; }
-        .theme-badge {
-            flex: 0 0 auto;
-            padding: 5px 9px;
-            border-radius: 999px;
-            border: 1px solid rgba(45,212,191,.17);
-            background: rgba(45,212,191,.075);
-            color: #bffbf3;
-            font-size: .68rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-        }
-
-        .theme-info p {
-            flex: 1;
-            margin: 0 0 18px;
-            color: var(--muted);
-            font-size: .88rem;
-        }
-
-        .btn {
-            min-height: 50px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            border-radius: 14px;
-            padding: 0 20px;
-            font-size: .94rem;
-            font-weight: 800;
-            text-decoration: none;
-            border: 1px solid transparent;
-            cursor: pointer;
-            transition: transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
-        }
-        .btn:hover { transform: translateY(-2px); }
-        .btn-primary {
-            background: var(--accent);
-            color: #04110f;
-            box-shadow: 0 16px 40px rgba(45, 212, 191, .16);
-        }
-        .btn-primary:hover {
-            background: #58dfcd;
-            box-shadow: 0 18px 45px rgba(45, 212, 191, .23);
-        }
-        .btn-secondary {
-            background: rgba(255,255,255,.04);
-            border-color: var(--line);
-            color: #e9f0f6;
-        }
-        .btn-secondary:hover { background: rgba(255,255,255,.075); border-color: rgba(255,255,255,.15); }
-        .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
-
-        footer { border-top: 1px solid var(--line); background: rgba(0,0,0,.16); }
-        .footer-inner {
-            min-height: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 22px;
-            color: var(--muted);
-            font-size: .8rem;
-        }
-        .footer-links { display: flex; gap: 8px; flex-wrap: wrap; }
-        .footer-links a {
-            color: var(--muted);
-            min-height: 40px;
-            display: inline-flex;
-            align-items: center;
-            padding: 0 10px;
-            border-radius: 10px;
-            text-decoration: none;
-        }
-        .footer-links a:hover { color: #fff; background: rgba(255,255,255,.04); }
-
-        .modal {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: rgba(0,0,0,.76);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-        }
-        .modal.active { display: flex; }
-
-        .modal-card {
-            position: relative;
-            width: min(680px, 100%);
-            max-height: min(760px, calc(100vh - 40px));
-            overflow: auto;
-            padding: clamp(24px, 4vw, 34px);
-            border: 1px solid var(--line);
-            border-radius: 26px;
-            background: #0d141c;
-            box-shadow: var(--shadow);
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            width: 40px;
-            height: 40px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            background: rgba(255,255,255,.035);
-            color: #fff;
-            cursor: pointer;
-        }
-
-        .modal-kicker {
-            margin-bottom: 8px;
-            color: var(--accent);
-            font-size: .75rem;
-            font-weight: 850;
-            letter-spacing: .07em;
-            text-transform: uppercase;
-        }
-
-        .modal-card h2 {
-            margin: 0 48px 8px 0;
-            font-size: clamp(1.7rem, 4vw, 2.3rem);
-            letter-spacing: -.04em;
-        }
-        .modal-card > p { color: var(--muted); margin: 0 0 20px; }
-
-        .import-box {
-            position: relative;
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            background: rgba(0,0,0,.25);
-            overflow: hidden;
-        }
-
-        .import-label {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 11px 14px;
-            border-bottom: 1px solid var(--line);
-            color: var(--muted-2);
-            font-size: .74rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: .06em;
-        }
-
-        .import-string {
-            width: 100%;
-            min-height: 180px;
-            display: block;
-            resize: vertical;
-            border: 0;
-            outline: 0;
-            padding: 16px;
-            background: transparent;
-            color: #dffcf8;
-            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-            font-size: .82rem;
-            line-height: 1.55;
-            word-break: break-all;
-        }
-
-        .copy-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-top: 14px;
-        }
-
-        .copy-row .btn { flex: 0 0 auto; }
-        .copy-status { color: var(--muted); font-size: .82rem; min-height: 1.2em; }
-        .copy-status.success { color: var(--success); }
-        .copy-status.error { color: var(--danger); }
-
-        .modal-help {
-            margin-top: 18px;
-            padding: 15px 16px;
-            border: 1px solid rgba(45,212,191,.13);
-            border-radius: 15px;
-            background: rgba(45,212,191,.045);
-            color: #b7c7d3;
-            font-size: .82rem;
-        }
-        .modal-help strong { color: #e8f3fb; }
-
-        @media (max-width: 1050px) {
-            .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-
-        @media (max-width: 860px) {
-            :root { --header: 66px; }
-            .shell { width: min(100% - 32px, var(--max)); }
-            .nav-menu {
-                position: fixed;
-                inset: var(--header) 0 auto 0;
-                display: none;
-                flex-direction: column;
-                align-items: stretch;
-                padding: 16px;
-                background: rgba(5,7,10,.97);
-                border-bottom: 1px solid var(--line);
-                box-shadow: 0 30px 70px rgba(0,0,0,.38);
-            }
-            .nav-menu.open { display: flex; }
-            .nav-link { width: 100%; justify-content: flex-start; min-height: 48px; }
-            .nav-actions .support-mini { display: none; }
-            .menu-toggle { display: inline-flex; }
-            .how-to-head,
-            .section-head { display: block; }
-            .how-to-head p,
-            .section-head p { margin-top: 10px; }
-            .themes-hero { padding-top: 62px; }
-        }
-
-        @media (max-width: 620px) {
-            .shell { width: min(100% - 24px, var(--max)); }
-            .brand { font-size: 1.12rem; }
-            .themes-hero { padding: 50px 0 30px; }
-            .themes-hero h1 { font-size: clamp(2.75rem, 14vw, 4.7rem); }
-            .steps,
-            .theme-grid { grid-template-columns: 1fr; }
-            .step { min-height: 0; }
-            .themes-section { padding: 32px 0 70px; }
-            .theme-preview { aspect-ratio: 9 / 16; }
-            .footer-inner { padding: 26px 0; min-height: 0; align-items: flex-start; flex-direction: column; }
-            .copy-row { align-items: stretch; flex-direction: column; }
-            .copy-row .btn { width: 100%; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            *, *::before, *::after {
-                animation-duration: .001ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .001ms !important;
-            }
-        }
-    </style>
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-<div class="page-glow" aria-hidden="true"></div>
-
-<header class="site-header">
-    <div class="shell nav">
-        <a class="brand" href="index.html" aria-label="Aretivo home">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 2 20 5.2v6.2c0 5.4-3.2 9.1-8 10.6-4.8-1.5-8-5.2-8-10.6V5.2L12 2Zm-1.3 6.1v7.8l6.2-3.9-6.2-3.9Z"/></svg>
-            </span>
-            <span>Aretivo</span>
-        </a>
-
-        <nav class="nav-menu" id="navMenu" aria-label="Primary navigation">
-            <a class="nav-link" href="index.html">Home</a>
-            <a class="nav-link" href="index.html#aulosyne">Aulosyne</a>
-            <a class="nav-link active" href="themes.html" aria-current="page">Themes</a>
-            <a class="nav-link" href="index.html#screenshots">Screens</a>
-            <a class="nav-link" href="index.html#privacy">Privacy</a>
-        </nav>
-
-        <div class="nav-actions">
-            <a class="support-mini" href="https://patreon.com/aretivo" target="_blank" rel="noopener noreferrer">Support Aretivo</a>
-            <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
-                <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-            </button>
-        </div>
-    </div>
-</header>
-
-<main id="main">
-    <section class="shell themes-hero">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> Aulosyne custom themes</div>
-        <h1><span class="gradient">Choose a look.</span><br>Make it yours.</h1>
-        <p>Pick a theme below, copy its import string, then paste it into Aulosyne. No downloads or extra files are needed for the theme itself.</p>
-
-        <div class="how-to" aria-labelledby="howToTitle">
-            <div class="how-to-head">
-                <h2 id="howToTitle">How to use a theme</h2>
-                <p>Four quick steps inside Aulosyne.</p>
-            </div>
-
-            <div class="steps">
-                <article class="step">
-                    <div class="step-number">1</div>
-                    <h3>Choose a theme</h3>
-                    <p>Find the theme you want below and click <strong>Use theme</strong>.</p>
-                </article>
-
-                <article class="step">
-                    <div class="step-number">2</div>
-                    <h3>Copy the string</h3>
-                    <p>A theme import string will appear. Click <strong>Copy string</strong>.</p>
-                </article>
-
-                <article class="step">
-                    <div class="step-number">3</div>
-                    <h3>Open Customisation</h3>
-                    <p>Open <strong>Aulosyne → Settings → Customisation → Import</strong>.</p>
-                </article>
-
-                <article class="step">
-                    <div class="step-number">4</div>
-                    <h3>Paste & import</h3>
-                    <p>Paste the copied string into the import box, then tap <strong>Import</strong>.</p>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <section class="shell themes-section" aria-labelledby="themesTitle">
-        <div class="section-head">
-            <div>
-                <h2 id="themesTitle">Available themes</h2>
-                <p>More themes will be added over time.</p>
-            </div>
-        </div>
-
-        <div class="theme-grid" id="themeGrid"></div>
-    </section>
-</main>
-
-<footer>
-    <div class="shell footer-inner">
-        <div>© 2026 Aretivo · Privacy-first, offline-first software.</div>
-        <div class="footer-links">
-            <a href="index.html">Home</a>
-            <a href="index.html#aulosyne">Aulosyne</a>
-            <a href="themes.html">Themes</a>
-            <a href="index.html#privacy">Privacy</a>
-            <a href="mailto:aretivo.apps@gmail.com">Contact</a>
-        </div>
-    </div>
-</footer>
-
-<div class="modal" id="themeModal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle" aria-describedby="themeModalDescription">
-    <div class="modal-card">
-        <button class="modal-close" id="themeModalClose" type="button" aria-label="Close theme dialog">×</button>
-        <div class="modal-kicker">Aulosyne theme import</div>
-        <h2 id="themeModalTitle">Theme</h2>
-        <p id="themeModalDescription">Copy this string, then paste it into Aulosyne.</p>
-
-        <div class="import-box">
-            <div class="import-label">
-                <span>Theme import string</span>
-                <span id="stringLength"></span>
-            </div>
-            <textarea class="import-string" id="themeImportString" readonly spellcheck="false" aria-label="Theme import string"></textarea>
-        </div>
-
-        <div class="copy-row">
-            <button class="btn btn-primary" id="copyThemeString" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v10H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
-                <span>Copy string</span>
-            </button>
-            <div class="copy-status" id="copyStatus" role="status" aria-live="polite"></div>
-        </div>
-
-        <div class="modal-help">
-            <strong>Next:</strong> Aulosyne → Settings → Customisation → Import → paste the string → Import.
-        </div>
-    </div>
-</div>
-
-<script>
-(() => {
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6eedf">
+  <meta name="description" content="Browse, preview and import custom Aulosyne themes for Android.">
+  <link rel="canonical" href="https://www.aretivo.com/themes.html">
+  <title>Aulosyne Themes · Aretivo</title>
+
+  <script>
     /*
-     * ADD / EDIT THEMES HERE.
-     *
-     * Every theme needs: id, name, description, badge, importString, and
-     * ONE of the following for screenshots:
-     *
-     *   - a single screenshot:
-     *       image: 'theme2.webp'
-     *
-     *   - multiple screenshots, shown here as a swipeable carousel
-     *     (and picked up by the Aulosyne app's own theme browser too):
-     *       images: ['theme2.1.webp', 'theme2.2.webp', 'theme2.3.webp']
-     *
-     * Put the screenshot file(s) beside this HTML file. The "N.N" numbering
-     * (theme2.1.webp, theme2.2.webp, ...) is the same convention the app
-     * looks for, so one set of files serves both places — no app changes
-     * needed when you add more screenshots to a theme.
-     *
-     * To add a new theme, copy one of the objects below, give it a new id,
-     * and paste in the real Aulosyne import string.
+     * ADD A THEME HERE
+     * Copy an entry, including its trailing comma, and paste it before the closing ].
+     * Give it a new id and update its name,
+     * description and importString. Keep badge: 'Custom' for a custom theme.
+     * Add screenshot files alongside themes.html, then list their filenames
+     * in order, for example images: ['theme13.1.webp', 'theme13.2.webp'].
+     * For one screenshot, a single-item images array or image: 'theme13.webp' works.
+     * Aulosyne reads the const themes list from this page, so keep that name
+     * and use plain quoted values for the fields.
      */
     const themes = [
         {
@@ -978,292 +127,353 @@
             images: ['theme12.1.webp'],
             badge: 'Custom',
             importString: 'A7eO611*f(@N%v8D:37wgACY[<]XQv$lq)Xr6w5dcpEmRcI]>+]BP)v88|W5u(7u~V(o]qb}7X3&kgxDdm@4pspwn-|-r7l@pV~m$Ki4BXgLF%_t>i:HJr=P<K{Z&l:ckl7NKIHxU(bkeAP4B=wp7<2+KfLnmE~|b7o<RIa{q*~*dW$P1KL7O4s/&UGsyCC#s^6cR+v%UEVD|MZ@dN:siH*lmS{B|#ONk|&PQc}Sa04t(y&7URz5QQlS$QZ]~mgF*5H4g@]@V#obppKq)Dqcci0_TLDYRw~Ln[Ii}X@3k}OBZ]4{}lf{0RIXC~gM#7sS06TCJA6WTHKd>~5HjChZRXxttOcOP/i)WEzf*Y%+]Qe9)QSXNd4IY/IJXWsjMU-tD3&3z&bz4xY*@1E<2+}/WU/38%~Qhmwh:<0^dvF)Ey~[5#7/~EV33q33x#_Ls)7>qLZ>K{3J^h#TlT<BW8K6ab&7ngx$yggKR52ivLFlvzpa5Z<GM4W-Bd)bvUC=>WPEZcdrKl(I-:REou$RIP_HY%DTn08nbhqtf=uX&Mr6Rlr<o)lCc[DT=^VS9*TS$jFz#]=aF_CPDJXl|dF9zqKZo~C)VPO+Byb41$b%qcxGfyTdHkG+OzaWpI3l$hF<CBknS*A<~MDwyQa9_B9y9-O|[ETAW(Q4e6ZhVXZ#d%48&smD)<d(<M-^0[ki(24qg2uGgy7YJDZ1HK=Ak-14q[ev:-IKDk)xQ@oVqW2Dh4dm*^<je5OtdU>dR$t+98JdqGYT|%IZESJ#N]j}J>^wp0$]Rc9&f[}=Az~^nQu1L4wmhkP8O:O4JIX1@dscBie9mIA^e~h&E=&42g6l42X<EGv:quCU7G4l%Z93B^agchGNHI:=Wk*}sIq-ZpvPc6lg|G2&VQpZQvvBY9cScnD9{__I)|wYpSQ4*%]_B-aHvq[N{hhe7#cJ)wd&b_NkypX6N1KECAVe-R0&TVik)-LsCclL@mVLZkOr*Bo2KsYUniX004bVNZom@b%rRYH}(g|WyzxYYT7[yUu4>pfTYRCuA5$QR/bGe-&7G68Z-ir*X7s3|)t=3$&drnIPqI5BrdCHJjkirNTcqX|s0y(>BsrbIADYaQ/-f:0J4Q7J|BF~LwuG0fnJh<2Am4ulg/>t0em-3U&a5|HizwiF8>5LP692P3ApK{u5s*u9HAhmjQa=rguHscz(S{O*n3TuQZlV&@Ot2#)&v3=pRk|0Q8nE:Mk4kb$Ma1Z[zRC7wY|1KU^:Ob$wk6-FB>B|6w:7VUKWrF5|EfI$CEYeI5=b-nFo+HDr]$drfD[1@kL~[}]l*|Va>v#BNUV/M{<Ww1IC@rJgmK[I)Q_aP&E-hwNUw[FL]]e$aD1ZEt:|TEg-QP(K+WiTIDny_2{gGdgVd+tbuj=8XYWSwDb{8LCOIvnwl-+f8&j*hZmOvpYS]>OTp2b~X@j$Z>zBavQgq9&+_2+#E$M4h}L&2y/3D=|F6lmoYKeykEhJ)QIAWWubL(ZQB(ELQ}I+X{_w)i{HmRIhd46*MEArsxRdB5k]I#IZuPWLTW9S&c%RDye[O+bS5:pKGo#boG<4sTt|6BDp_bL3<4arNtLt-UFZb)ZeHm-[X^+$ya]u3sPP{0zs=&=sr{-a(3OTTAiLgdMtVOuDp^*WMLtyc*q1A+W@Qp'
+        },
+    ];
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6eedf;
+      --cream: #fff9ec;
+      --ink: #241e18;
+      --muted: #594b3f;
+      --edge: #dcd0bc;
+      --accent: #9b4b36;
+      --peach: #ffb882;
+      --night: #201816;
+      --wrap: 1184px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.58 system-ui, sans-serif; }
+    img { max-width: 100%; display: block; }
+    figure, p { margin: 0; }
+    a { color: inherit; }
+    a:focus-visible, summary:focus-visible, button:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+    h1, h2, h3 { margin: 0; line-height: 1.06; }
+    h2 { font-size: clamp(2.05rem, 4.7vw, 3.85rem); letter-spacing: -.065em; }
+    .wrap { width: min(var(--wrap), calc(100% - 2 * clamp(16px, 4vw, 44px))); margin-inline: auto; }
+    .skip { position: fixed; top: 10px; left: 10px; z-index: 4; padding: .7rem 1rem; background: var(--cream); transform: translateY(-180%); }
+    .skip:focus { transform: none; }
+    .masthead { background: var(--paper); }
+    .masthead-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; padding-block: .85rem; }
+    .wordmark { display: inline-flex; align-items: center; color: var(--ink); font-size: 1.26rem; font-weight: 810; letter-spacing: -.045em; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: .05rem clamp(.75rem, 3vw, 2rem); }
+    nav a { display: inline-flex; align-items: center; min-height: 42px; font-size: .89rem; font-weight: 650; text-decoration: none; }
+    nav a[aria-current="page"], nav a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; }
+    .button { display: inline-flex; justify-content: center; align-items: center; min-height: 47px; gap: .62rem; border: 1px solid transparent; border-radius: 10px; padding: .56rem 1rem; font-size: .9rem; font-weight: 750; text-decoration: none; }
+    .button-play { background: var(--peach); color: #281c14; }
+    .button-play:hover { background: #ffd1aa; }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    .catalogue { padding-block: clamp(1.3rem, 4vw, 2.8rem) clamp(2.8rem, 6vw, 5.5rem); background: #eee2d0; border-top: 1px solid var(--edge); }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 280px));
+      justify-content: center;
+      column-gap: clamp(1.3rem, 4.2vw, 3.75rem);
+      row-gap: clamp(1.1rem, 3vw, 1.75rem);
+    }
+    .theme-card { display: flex; flex-direction: column; min-width: 0; padding: .65rem; border: 1px solid #d5c7b2; border-radius: 14px; background: var(--cream); }
+    .theme-preview { position: relative; width: 100%; aspect-ratio: 1220 / 2712; overflow: hidden; border: 1px solid #5b4840; border-radius: 10px; background: #241b18; }
+    .theme-preview img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .preview-rail { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .preview-rail::-webkit-scrollbar { display: none; }
+    .preview-rail:focus-visible { outline-offset: -4px; color: var(--cream); }
+    .preview-slide { position: relative; flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; }
+    .preview-slide img[hidden] { display: none; }
+    .preview-unavailable { position: absolute; inset: 0; display: grid; place-items: center; color: var(--cream); text-align: center; font-size: .82rem; }
+    .preview-unavailable[hidden] { display: none; }
+    .preview-controls { position: absolute; inset: auto 0 0; display: flex; justify-content: center; align-items: center; gap: .4rem; min-height: 44px; padding: .18rem .35rem; color: var(--cream); background: #241b18d9; }
+    .preview-controls[hidden] { display: none; }
+    .preview-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; color: inherit; background: transparent; }
+    .preview-controls button:hover:not(:disabled) { background: #fff2; }
+    .preview-controls button:disabled { opacity: .45; }
+    .preview-count { font-size: .78rem; font-variant-numeric: tabular-nums; }
+    .chevron { width: .55rem; height: .55rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+    .previous .chevron { transform: rotate(135deg); }
+    .theme-info { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: .7rem .05rem .05rem; }
+    .theme-info h3 { margin: 0 0 .35rem; font-size: clamp(1.05rem, 2.1vw, 1.35rem); line-height: 1.16; letter-spacing: -.03em; overflow-wrap: anywhere; }
+    .theme-info p { flex: 1; margin-bottom: .85rem; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+    .button-use { border-color: #c5a48a; color: #71362a; background: #f4e4d2; }
+    .button-use:hover { background: #ecd0b8; }
+    .guide { padding-block: clamp(2rem, 5vw, 3.4rem); }
+    .guide h1 { font-size: clamp(2.5rem, 6.5vw, 4.5rem); letter-spacing: -.065em; margin-bottom: .65rem; }
+    .guide p { color: var(--muted); }
+    .guide strong { color: var(--ink); }
+    .contact-dialog { width: min(440px, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 0; border: 1px solid #b88f72; border-radius: 16px; background: var(--cream); color: var(--ink); box-shadow: 0 22px 70px #1c0e0870; }
+    .contact-dialog::backdrop { background: #201816b3; }
+    .contact-content { position: relative; padding: clamp(1.2rem, 4vw, 1.75rem); }
+    .contact-content h2 { padding-right: 2.8rem; font-size: clamp(1.5rem, 6vw, 2rem); letter-spacing: -.04em; margin-bottom: .65rem; }
+    .contact-content p { color: var(--muted); }
+    .contact-content a { display: inline-flex; align-items: center; min-height: 44px; color: #71362a; font-weight: 750; text-underline-offset: .22em; overflow-wrap: anywhere; }
+    .contact-close { position: absolute; top: .65rem; right: .7rem; width: 44px; height: 44px; padding: 0; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--ink); font: 1.4rem/1 system-ui, sans-serif; cursor: pointer; }
+    .contact-close:hover { background: #f0ddc6; }
+    .footer { border-top: 1px solid var(--edge); }
+    .footer-inner { padding-block: 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; }
+    .footer p { color: var(--muted); font-size: .84rem; }
+    .import-dialog { width: min(550px, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 0; border: 1px solid #b88f72; border-radius: 18px; background: var(--cream); color: var(--ink); box-shadow: 0 22px 70px #1c0e0870; }
+    .import-dialog::backdrop { background: #201816b3; }
+    .import-content { position: relative; padding: clamp(1.2rem, 4vw, 2rem); }
+    .import-content h2 { padding-right: 2.5rem; margin: 0 0 .68rem; font-size: clamp(1.55rem, 6vw, 2.5rem); overflow-wrap: anywhere; }
+    .import-content p { margin-bottom: 1rem; color: var(--muted); }
+    .close-import { position: absolute; top: .8rem; right: .8rem; width: 44px; height: 44px; padding: 0; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 1.4rem; }
+    .close-import:hover { background: #f0ddc6; }
+    .import-content label { display: block; margin-bottom: .3rem; font-weight: 700; font-size: .9rem; }
+    .import-content textarea { display: block; width: 100%; min-height: 6rem; padding: .7rem; resize: vertical; border: 1px solid #c5a48a; border-radius: 8px; background: #fffdf8; color: var(--ink); font: .9rem/1.45 ui-monospace, monospace; }
+    .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; margin-top: .8rem; }
+    .copy-status { color: #594b3f; font-size: .85rem; }
+    @media (max-width: 650px) {
+      .masthead-inner { padding-block: .55rem .25rem; }
+      nav { gap: .05rem .85rem; }
+      nav a { min-height: 44px; }
+      .theme-info p { font-size: .83rem; }
+      .button-use { padding-inline: .62rem; }
+    }
+    @media (max-width: 365px) {
+      .masthead nav { column-gap: .5rem; }
+      .masthead nav a { font-size: .81rem; }
+    }
+    @media (max-width: 820px) {
+      .theme-grid { grid-template-columns: repeat(2, minmax(0, 280px)); }
+    }
+    @media (max-width: 620px) {
+      .theme-grid { grid-template-columns: minmax(0, 244px); }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html">Aretivo</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#aulosyne">Aulosyne</a>
+        <a href="themes.html" aria-current="page">Themes</a>
+        <a href="index.html#privacy">Privacy</a>
+        <a href="mailto:aretivo.apps@gmail.com" data-contact>Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="guide wrap" id="import-guide" aria-labelledby="guide-title">
+      <h1 id="guide-title">Aulosyne themes</h1>
+      <p>Choose <strong>Use theme</strong> and select <strong>Copy string</strong>. In Aulosyne, open <strong>Settings → Customisation → Import</strong>, paste the string and tap <strong>Import</strong>.</p>
+    </section>
+
+    <section class="catalogue" id="catalogue" aria-label="Available themes">
+      <div class="wrap">
+        <div class="theme-grid" id="theme-grid"></div>
+        <noscript><p>Enable JavaScript to browse themes and copy their import strings.</p></noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contact">
+    <div class="wrap footer-inner">
+      <p>© 2026 Aretivo</p>
+      <nav aria-label="Footer navigation">
+        <a href="index.html#home">Home</a>
+        <a href="index.html#aulosyne">Aulosyne</a>
+        <a href="themes.html">Themes</a>
+        <a href="index.html#privacy">Privacy</a>
+        <a href="mailto:aretivo.apps@gmail.com" data-contact>Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title" aria-describedby="contact-description">
+    <div class="contact-content">
+      <form method="dialog">
+        <button class="contact-close" type="submit" aria-label="Close contact dialog" autofocus>×</button>
+      </form>
+      <h2 id="contact-title">Contact Aretivo</h2>
+      <p id="contact-description">Questions, bug reports, feature feedback or privacy enquiries are welcome.</p>
+      <a href="mailto:aretivo.apps@gmail.com">aretivo.apps@gmail.com</a>
+    </div>
+  </dialog>
+
+  <template id="theme-card">
+    <article class="theme-card">
+      <div class="theme-preview">
+        <div class="preview-rail"></div>
+        <div class="preview-controls" hidden>
+          <button class="previous" type="button" aria-label="Previous screenshot"><span class="chevron" aria-hidden="true"></span></button>
+          <span class="preview-count" aria-live="polite"></span>
+          <button class="next" type="button" aria-label="Next screenshot"><span class="chevron" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <div class="theme-info">
+        <h3></h3>
+        <p></p>
+        <button class="button button-use" type="button">Use theme</button>
+      </div>
+    </article>
+  </template>
+
+  <dialog class="import-dialog" id="import-dialog" aria-labelledby="import-title" aria-describedby="import-instructions">
+    <div class="import-content">
+      <form method="dialog">
+        <button class="close-import" type="submit" aria-label="Close theme dialog" autofocus>×</button>
+      </form>
+      <h2 id="import-title">Import theme</h2>
+      <p id="import-instructions">In Aulosyne, open Settings → Customisation → Import, paste the string and tap Import.</p>
+      <label for="import-string">Theme import string</label>
+      <textarea id="import-string" readonly spellcheck="false" rows="4"></textarea>
+      <div class="copy-row">
+        <button class="button button-play" id="copy-string" type="button">Copy string</button>
+        <span class="copy-status" id="copy-status" role="status"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const contactDialog = document.getElementById('contact-dialog');
+      if (typeof contactDialog.showModal === 'function') {
+        let contactLink;
+        for (const link of document.querySelectorAll('[data-contact]')) {
+          link.setAttribute('aria-haspopup', 'dialog');
+          link.addEventListener('click', (event) => {
+            event.preventDefault();
+            contactLink = link;
+            contactDialog.showModal();
+          });
+        }
+        contactDialog.addEventListener('close', () => contactLink?.focus());
+        contactDialog.addEventListener('click', (event) => {
+          if (event.target === contactDialog) contactDialog.close();
+        });
+      }
+
+      const cardTemplate = document.getElementById('theme-card');
+      const gallery = document.getElementById('theme-grid');
+      const dialog = document.getElementById('import-dialog');
+      const title = document.getElementById('import-title');
+      const textarea = document.getElementById('import-string');
+      const status = document.getElementById('copy-status');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let importButton;
+
+      function openTheme(theme, button) {
+        importButton = button;
+        title.textContent = theme.name;
+        textarea.value = theme.importString;
+        status.textContent = '';
+        dialog.showModal();
+      }
+
+      dialog.addEventListener('close', () => importButton?.focus());
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+
+      document.getElementById('copy-string').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(textarea.value);
+          status.textContent = 'Copied to clipboard.';
+          return;
+        } catch {
+          textarea.focus();
+          textarea.select();
         }
 
-        // Example of a second theme with a multi-screenshot carousel — copy,
-        // rename the id, add real screenshots, and fill in a real import string:
-        // {
-        //     id: 'theme-2',
-        //     name: 'Another Theme',
-        //     description: 'One sentence describing the look.',
-        //     images: ['theme2.1.webp', 'theme2.2.webp'],
-        //     badge: 'Custom',
-        //     importString: 'REPLACE_WITH_THEME_2_IMPORT_STRING'
-        // }
-    ];
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          // Keep the text selected for manual copying.
+        }
+        status.textContent = copied ? 'Copied to clipboard.' : 'Copy the selected text manually.';
+      });
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const navMenu = document.getElementById('navMenu');
-    const menuToggle = document.getElementById('menuToggle');
-    const themeGrid = document.getElementById('themeGrid');
-    const themeModal = document.getElementById('themeModal');
-    const themeModalClose = document.getElementById('themeModalClose');
-    const themeModalTitle = document.getElementById('themeModalTitle');
-    const themeModalDescription = document.getElementById('themeModalDescription');
-    const themeImportString = document.getElementById('themeImportString');
-    const copyThemeString = document.getElementById('copyThemeString');
-    const copyStatus = document.getElementById('copyStatus');
-    const stringLength = document.getElementById('stringLength');
+      function createSlide(src, name, index, count) {
+        const slide = document.createElement('div');
+        slide.className = 'preview-slide';
 
-    let lastFocusedElement = null;
+        const fallback = document.createElement('span');
+        fallback.className = 'preview-unavailable';
+        fallback.textContent = 'Preview unavailable';
+        fallback.hidden = Boolean(src);
+        slide.append(fallback);
+        if (!src) return slide;
 
-    const setMenu = (open) => {
-        navMenu?.classList.toggle('open', open);
-        document.body.classList.toggle('menu-open', open && window.innerWidth <= 860);
-        menuToggle?.setAttribute('aria-expanded', String(open));
-        if (menuToggle) menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    };
+        const image = document.createElement('img');
+        image.alt = count > 1 ? `${name} preview, screenshot ${index + 1} of ${count}` : `${name} Aulosyne theme preview`;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.draggable = false;
+        let triedHostedCopy = false;
+        image.addEventListener('error', () => {
+          if (location.protocol === 'file:' && !triedHostedCopy && image.src.startsWith('file:')) {
+            triedHostedCopy = true;
+            image.src = new URL(src, 'https://www.aretivo.com/').href;
+            return;
+          }
+          image.hidden = true;
+          fallback.hidden = false;
+        });
+        image.src = src;
+        slide.append(image);
+        return slide;
+      }
 
-    menuToggle?.addEventListener('click', () => setMenu(!navMenu?.classList.contains('open')));
-    navMenu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
-    window.addEventListener('resize', () => {
-        if (window.innerWidth > 860) setMenu(false);
-    }, { passive: true });
+      function addScreenshotControls(card, rail, total, name) {
+        const controls = card.querySelector('.preview-controls');
+        const previous = controls.querySelector('.previous');
+        const next = controls.querySelector('.next');
+        const count = controls.querySelector('.preview-count');
+        let position = 0;
 
-    const createThemeCard = (theme) => {
-        const card = document.createElement('article');
-        card.className = 'theme-card';
+        rail.tabIndex = 0;
+        rail.setAttribute('role', 'group');
+        rail.setAttribute('aria-label', `${name} screenshots`);
 
-        const preview = document.createElement('div');
-        preview.className = 'theme-preview';
-
-        const images = (Array.isArray(theme.images) && theme.images.length
-            ? theme.images
-            : [theme.image]
-        ).filter(Boolean);
-
-        const fallback = document.createElement('div');
-        fallback.className = 'theme-preview-fallback';
-        fallback.innerHTML = `<div><strong>Theme preview</strong>Add <code>${escapeHtml(images[0] || '')}</code> beside this HTML file.</div>`;
-        fallback.style.display = images.length ? 'none' : 'grid';
-
-        let failedCount = 0;
-        const handleImgError = (img) => {
-            img.style.visibility = 'hidden';
-            failedCount++;
-            if (failedCount >= images.length) fallback.style.display = 'grid';
+        const showPosition = () => {
+          const visible = Math.round(rail.scrollLeft / rail.clientWidth);
+          position = Math.max(0, Math.min(total - 1, visible || 0));
+          previous.disabled = position === 0;
+          next.disabled = position === total - 1;
+          count.textContent = `${position + 1} / ${total}`;
         };
 
-        const carousel = document.createElement('div');
-        carousel.className = 'theme-carousel';
+        const goTo = (index) => {
+          rail.scrollTo({
+            left: index * rail.clientWidth,
+            behavior: reduceMotion.matches ? 'instant' : 'smooth',
+          });
+        };
 
-        const track = document.createElement('div');
-        track.className = 'theme-carousel-track';
+        previous.addEventListener('click', () => goTo(position - 1));
+        next.addEventListener('click', () => goTo(position + 1));
+        rail.addEventListener('scroll', showPosition, { passive: true });
+        controls.hidden = false;
+        showPosition();
+      }
 
-        images.forEach((src, index) => {
-            const slide = document.createElement('div');
-            slide.className = 'theme-carousel-slide';
+      for (const theme of themes) {
+        const card = cardTemplate.content.firstElementChild.cloneNode(true);
+        card.dataset.theme = theme.id;
+        card.querySelector('h3').textContent = theme.name;
+        card.querySelector('p').textContent = theme.description;
 
-            const img = document.createElement('img');
-            img.src = src;
-            img.alt = images.length > 1
-                ? `${theme.name} Aulosyne theme preview (${index + 1} of ${images.length})`
-                : `${theme.name} Aulosyne theme preview`;
-            img.loading = 'lazy';
-            img.addEventListener('error', () => handleImgError(img));
+        const rail = card.querySelector('.preview-rail');
+        const screenshots = theme.images?.length ? theme.images : [theme.image];
+        screenshots.forEach((src, index) => rail.append(createSlide(src, theme.name, index, screenshots.length)));
 
-            slide.appendChild(img);
-            track.appendChild(slide);
-        });
+        const button = card.querySelector('.button-use');
+        button.setAttribute('aria-label', `Use theme: ${theme.name}`);
+        button.addEventListener('click', () => openTheme(theme, button));
 
-        carousel.appendChild(track);
-        preview.append(carousel, fallback);
-
-        if (images.length > 1) {
-            let current = 0;
-            let dragging = false;
-            let dragStartX = 0;
-            let dragDeltaX = 0;
-            let carouselWidth = 0;
-            const dotEls = [];
-
-            const setPosition = (index, { animate = true } = {}) => {
-                current = Math.max(0, Math.min(index, images.length - 1));
-                track.classList.toggle('dragging', !animate);
-                track.style.transform = `translateX(-${current * 100}%)`;
-                dotEls.forEach((dot, i) => dot.classList.toggle('active', i === current));
-                prevArrow.disabled = current === 0;
-                nextArrow.disabled = current === images.length - 1;
-            };
-
-            const prevArrow = document.createElement('button');
-            prevArrow.type = 'button';
-            prevArrow.className = 'theme-carousel-arrow prev';
-            prevArrow.setAttribute('aria-label', 'Previous screenshot');
-            prevArrow.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
-            prevArrow.addEventListener('click', (event) => {
-                event.stopPropagation();
-                setPosition(current - 1);
-            });
-
-            const nextArrow = document.createElement('button');
-            nextArrow.type = 'button';
-            nextArrow.className = 'theme-carousel-arrow next';
-            nextArrow.setAttribute('aria-label', 'Next screenshot');
-            nextArrow.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
-            nextArrow.addEventListener('click', (event) => {
-                event.stopPropagation();
-                setPosition(current + 1);
-            });
-
-            const dots = document.createElement('div');
-            dots.className = 'theme-carousel-dots';
-            images.forEach((_, index) => {
-                const dot = document.createElement('button');
-                dot.type = 'button';
-                dot.className = 'theme-carousel-dot';
-                dot.setAttribute('aria-label', `Show screenshot ${index + 1} of ${images.length}`);
-                dot.addEventListener('click', (event) => {
-                    event.stopPropagation();
-                    setPosition(index);
-                });
-                dots.appendChild(dot);
-                dotEls.push(dot);
-            });
-
-            carousel.append(prevArrow, nextArrow, dots);
-
-            carousel.addEventListener('pointerdown', (event) => {
-                if (event.pointerType === 'mouse' && event.button !== 0) return;
-                dragging = true;
-                dragStartX = event.clientX;
-                dragDeltaX = 0;
-                carouselWidth = carousel.clientWidth || 1;
-                track.classList.add('dragging');
-                carousel.setPointerCapture(event.pointerId);
-            });
-            carousel.addEventListener('pointermove', (event) => {
-                if (!dragging) return;
-                dragDeltaX = event.clientX - dragStartX;
-                const percent = (dragDeltaX / carouselWidth) * 100;
-                track.style.transform = `translateX(calc(-${current * 100}% + ${percent}%))`;
-            });
-            const endDrag = () => {
-                if (!dragging) return;
-                dragging = false;
-                const threshold = carouselWidth * 0.18;
-                if (dragDeltaX < -threshold) {
-                    setPosition(current + 1);
-                } else if (dragDeltaX > threshold) {
-                    setPosition(current - 1);
-                } else {
-                    setPosition(current);
-                }
-                dragDeltaX = 0;
-            };
-            carousel.addEventListener('pointerup', endDrag);
-            carousel.addEventListener('pointercancel', endDrag);
-            carousel.addEventListener('pointerleave', () => { if (dragging) endDrag(); });
-
-            setPosition(0, { animate: false });
-        }
-
-        const info = document.createElement('div');
-        info.className = 'theme-info';
-
-        const titleRow = document.createElement('div');
-        titleRow.className = 'theme-title-row';
-
-        const title = document.createElement('h3');
-        title.textContent = theme.name;
-
-        const badge = document.createElement('span');
-        badge.className = 'theme-badge';
-        badge.textContent = theme.badge || 'Theme';
-
-        titleRow.append(title, badge);
-
-        const description = document.createElement('p');
-        description.textContent = theme.description;
-
-        const useButton = document.createElement('button');
-        useButton.className = 'btn btn-primary';
-        useButton.type = 'button';
-        useButton.innerHTML = `
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
-            <span>Use theme</span>
-        `;
-        useButton.addEventListener('click', () => openTheme(theme, useButton));
-
-        info.append(titleRow, description, useButton);
-        card.append(preview, info);
-        return card;
-    };
-
-    function escapeHtml(value) {
-        return String(value)
-            .replaceAll('&', '&amp;')
-            .replaceAll('<', '&lt;')
-            .replaceAll('>', '&gt;')
-            .replaceAll('"', '&quot;')
-            .replaceAll("'", '&#039;');
-    }
-
-    const openTheme = (theme, trigger) => {
-        lastFocusedElement = trigger || document.activeElement;
-        themeModalTitle.textContent = theme.name;
-        themeModalDescription.textContent = `Copy the ${theme.name} import string, then paste it into Aulosyne.`;
-        themeImportString.value = theme.importString;
-        stringLength.textContent = `${theme.importString.length} characters`;
-        copyStatus.textContent = '';
-        copyStatus.className = 'copy-status';
-        themeModal.classList.add('active');
-        document.body.classList.add('modal-open');
-        themeModalClose.focus();
-    };
-
-    const closeTheme = () => {
-        themeModal.classList.remove('active');
-        document.body.classList.remove('modal-open');
-        copyStatus.textContent = '';
-        if (lastFocusedElement instanceof HTMLElement) lastFocusedElement.focus();
-    };
-
-    const copyImportString = async () => {
-        const value = themeImportString.value;
-        if (!value) return;
-
-        try {
-            if (navigator.clipboard && window.isSecureContext) {
-                await navigator.clipboard.writeText(value);
-            } else {
-                themeImportString.focus();
-                themeImportString.select();
-                const copied = document.execCommand('copy');
-                if (!copied) throw new Error('Copy command failed');
-                themeImportString.setSelectionRange(0, 0);
-            }
-
-            copyStatus.textContent = 'Copied to clipboard.';
-            copyStatus.className = 'copy-status success';
-            copyThemeString.querySelector('span').textContent = 'Copied';
-
-            window.setTimeout(() => {
-                copyThemeString.querySelector('span').textContent = 'Copy string';
-            }, reducedMotion ? 500 : 1600);
-        } catch (error) {
-            themeImportString.focus();
-            themeImportString.select();
-            copyStatus.textContent = 'Could not copy automatically. The string is selected — copy it manually.';
-            copyStatus.className = 'copy-status error';
-        }
-    };
-
-    themes.forEach((theme) => themeGrid.appendChild(createThemeCard(theme)));
-
-    copyThemeString.addEventListener('click', copyImportString);
-    themeModalClose.addEventListener('click', closeTheme);
-    themeModal.addEventListener('click', (event) => {
-        if (event.target === themeModal) closeTheme();
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            if (themeModal.classList.contains('active')) closeTheme();
-            setMenu(false);
-        }
-    });
-})();
-</script>
+        gallery.append(card);
+        if (screenshots.length > 1) addScreenshotControls(card, rail, screenshots.length, theme.name);
+      }
+    })();
+  </script>
 </body>
 </html>
